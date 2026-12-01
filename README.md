@@ -1,0 +1,56 @@
+# wafto-skills
+
+My personal [Claude Code](https://docs.claude.com/en/docs/claude-code) skills, configured globally so they are available in every project.
+
+Claude Code loads user-level skills from `~/.claude/skills/<skill-name>/SKILL.md`. This repository is the source of truth for the skills I write myself; they get linked into that directory.
+
+## Skills
+
+| Skill | Description |
+| --- | --- |
+| [`git-commit-message`](skills/git-commit-message/SKILL.md) | Writes commit messages that follow the [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/#specification) spec, based on the staged diff. |
+
+## Layout
+
+```
+skills/
+└── <skill-name>/
+    ├── SKILL.md        # required: YAML frontmatter (name, description) + instructions
+    ├── references/     # optional: extra docs loaded on demand
+    └── scripts/        # optional: helper scripts the skill can run
+```
+
+## Installation
+
+Symlink each skill into the global skills directory:
+
+```sh
+git clone <repo-url> ~/Development/wafto/wafto-skills
+cd ~/Development/wafto/wafto-skills
+
+for skill in skills/*/; do
+  ln -sfn "$PWD/$skill" "$HOME/.claude/skills/$(basename "$skill")"
+done
+```
+
+Symlinks keep edits in this repo live in Claude Code without copying files around. Restart Claude Code (or start a new session) to pick up newly added skills.
+
+## Adding a skill
+
+1. Create `skills/<skill-name>/SKILL.md` with frontmatter:
+
+   ```markdown
+   ---
+   name: skill-name
+   description: What the skill does and when Claude should use it.
+   ---
+
+   Instructions...
+   ```
+
+2. Keep the `description` specific about *when* to trigger — Claude uses it to decide whether to load the skill.
+3. Symlink it into `~/.claude/skills/` (see above) and add it to the table in this README.
+
+## Scope
+
+Only skills I author live here. Skills installed by other tools (e.g. the AWS skills managed by the AWS CLI, or Anthropic-synced skills under `~/.claude/skills/synced/`) are intentionally not tracked.
