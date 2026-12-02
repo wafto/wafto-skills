@@ -9,6 +9,7 @@ Claude Code loads user-level skills from `~/.claude/skills/<skill-name>/SKILL.md
 | Skill | Description |
 | --- | --- |
 | [`git-commit-message`](skills/git-commit-message/SKILL.md) | Writes commit messages that follow the [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/#specification) spec, based on the staged diff. |
+| [`grill-me`](skills/grill-me/SKILL.md) | Questions you about a new idea one question at a time, then records the intent in `sdlc/<timestamp>-<slug>/intent.md` for later planning. |
 
 ## Layout
 
@@ -17,7 +18,8 @@ skills/
 └── <skill-name>/
     ├── SKILL.md        # required: YAML frontmatter (name, description) + instructions
     ├── references/     # optional: extra docs loaded on demand
-    └── scripts/        # optional: helper scripts the skill can run
+    ├── scripts/        # optional: helper scripts the skill can run
+    └── assets/         # optional: templates and files used in the skill's output
 ```
 
 ## Installation
