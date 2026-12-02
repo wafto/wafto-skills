@@ -44,6 +44,7 @@ Create `sdlc/<timestamp>-<slug>/intent.md` at the root of the repository (or the
 
 - `<timestamp>` is the local creation time as `YYYYMMDDHHMMSS`. Get it from `date +%Y%m%d%H%M%S` rather than guessing.
 - `<slug>` is a short kebab-case name for the idea, for example `order-retry-backoff`. Propose it to the user during the confirm step.
+- The author is the person being grilled, not you. Use their name only, taken from `git config user.name`. Don't include an email address. If it's not set or you're not in a repository, ask the user during the confirm step. If several people answered, list each of them.
 - Create the directory if needed. Never overwrite an existing `intent.md`. If the user is revisiting an earlier idea, ask whether to update that file or start a new one.
 
 Read the template at [`assets/intent.md`](assets/intent.md) (relative to this skill's directory) and fill it in. Replace every `<placeholder>`. Leave out sections that don't apply, and don't pad them.

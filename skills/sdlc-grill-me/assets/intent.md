@@ -1,5 +1,6 @@
 # <Title>
 
+- **Author:** <Name>
 - **Created:** <YYYY-MM-DD HH:MM>
 - **Status:** draft
 
