@@ -10,6 +10,7 @@ Claude Code loads user-level skills from `~/.claude/skills/<skill-name>/SKILL.md
 | --- | --- |
 | [`git-commit-message`](skills/git-commit-message/SKILL.md) | Writes commit messages that follow the [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/#specification) spec, based on the staged diff. |
 | [`sdlc-grill-me`](skills/sdlc-grill-me/SKILL.md) | Questions you about a new idea one question at a time, then records the intent in `sdlc/<timestamp>-<slug>/intent.md` for later planning. |
+| [`sdlc-design`](skills/sdlc-design/SKILL.md) | Turns an `intent.md` from `sdlc-grill-me` into a requirements and design spec (`spec.md` in the same folder), checked against brand, security, and UX policies, with conflicts called out. |
 
 ## Layout
 
