@@ -7,7 +7,7 @@ metadata:
   version: "1.0.0"
 ---
 
-# Grill me
+# SDLC Grill me
 
 Turn a rough idea into a clear statement of intent by questioning the user until there is nothing important left unclear. The output is an `intent.md` file that a later planning step can work from without having to ask the user again.
 
