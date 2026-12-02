@@ -7,7 +7,7 @@ metadata:
   version: "1.0.0"
 ---
 
-# SDLC design
+# SDLC Design
 
 This is the second step after `sdlc-grill-me`. Read an `intent.md` and write a `spec.md` in the same folder. The spec covers requirements and design for building the intent into the existing codebase. It should be complete enough to hand to an engineering team without them having to come back with questions.
 
