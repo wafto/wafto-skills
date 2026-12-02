@@ -1,6 +1,10 @@
 ---
 name: sdlc-grill-me
 description: Interrogate the user about a new idea, feature, or change, one question at a time, until its intent is clear, then record the result in `sdlc/<timestamp>-<slug>/intent.md` for later planning. Use when the user says "grill me", asks to be questioned or challenged on an idea, or wants to capture the intent of a feature before planning or implementing it.
+license: MIT
+metadata:
+  author: Aftab Hussain Miranda
+  version: "1.0.0"
 ---
 
 # Grill me

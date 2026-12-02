@@ -46,6 +46,10 @@ Symlinks keep edits in this repo live in Claude Code without copying files aroun
    ---
    name: skill-name
    description: What the skill does and when Claude should use it.
+   license: MIT
+   metadata:
+     author: Aftab Hussain Miranda
+     version: "1.0.0"
    ---
 
    Instructions...
@@ -57,3 +61,7 @@ Symlinks keep edits in this repo live in Claude Code without copying files aroun
 ## Scope
 
 Only skills I author live here. Skills installed by other tools (e.g. the AWS skills managed by the AWS CLI, or Anthropic-synced skills under `~/.claude/skills/synced/`) are intentionally not tracked.
+
+## License
+
+[MIT](LICENSE)

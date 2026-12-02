@@ -1,6 +1,10 @@
 ---
 name: sdlc-design
 description: Turn an `sdlc/<timestamp>-<slug>/intent.md` (written by sdlc-grill-me) into a requirements and design spec for building it into the existing codebase, checked against the project's brand guidelines, security policies, and UX standards, and saved as `spec.md` next to the intent. Use when the user asks to design, spec, or plan a captured intent, says "write the spec", or wants the step that follows sdlc-grill-me.
+license: MIT
+metadata:
+  author: Aftab Hussain Miranda
+  version: "1.0.0"
 ---
 
 # SDLC design

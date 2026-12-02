@@ -1,6 +1,10 @@
 ---
 name: git-commit-message
 description: Write git commit messages that follow the Conventional Commits 1.0.0 specification (https://www.conventionalcommits.org/en/v1.0.0/#specification), based on the staged diff. Use whenever creating a git commit, drafting or rewording a commit message, or when the user asks to "commit", "write a commit message", or "amend the message".
+license: MIT
+metadata:
+  author: Aftab Hussain Miranda
+  version: "1.0.0"
 ---
 
 # Git commit messages (Conventional Commits 1.0.0)
