@@ -25,7 +25,7 @@ skills/
 Symlink each skill into the global skills directory:
 
 ```sh
-git clone <repo-url> ~/Development/wafto/wafto-skills
+git clone https://github.com/wafto/wafto-skills.git ~/Development/wafto/wafto-skills
 cd ~/Development/wafto/wafto-skills
 
 for skill in skills/*/; do
