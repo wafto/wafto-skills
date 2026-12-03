@@ -55,6 +55,21 @@ done
 
 Symlinks keep edits in this repo live in Claude Code without copying files around. Restart Claude Code (or start a new session) to pick up newly added skills.
 
+## Uninstallation
+
+Remove the symlinks from the global skills directory. Only symlinks are removed, so the skill files in this repo stay untouched:
+
+```sh
+cd ~/Development/wafto/wafto-skills
+
+for skill in skills/*/; do
+  link="$HOME/.claude/skills/$(basename "$skill")"
+  [ -L "$link" ] && rm "$link"
+done
+```
+
+To remove a single skill, delete just its symlink, e.g. `rm ~/.claude/skills/git-commit-message`. Don't add a trailing slash or `-r`: that makes `rm` act on the linked directory in this repo instead of the symlink.
+
 ## Adding a skill
 
 1. Create `skills/<skill-name>/SKILL.md` with frontmatter:
