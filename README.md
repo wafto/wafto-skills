@@ -6,11 +6,28 @@ Claude Code loads user-level skills from `~/.claude/skills/<skill-name>/SKILL.md
 
 ## Skills
 
-| Skill | Description |
-| --- | --- |
-| [`git-commit-message`](skills/git-commit-message/SKILL.md) | Writes commit messages that follow the [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/#specification) spec, based on the staged diff. |
-| [`sdlc-grill-me`](skills/sdlc-grill-me/SKILL.md) | Questions you about a new idea one question at a time, then records the intent in `sdlc/<timestamp>-<slug>/intent.md` for later planning. |
-| [`sdlc-design`](skills/sdlc-design/SKILL.md) | Turns an `intent.md` from `sdlc-grill-me` into a requirements and design spec (`spec.md` in the same folder), checked against brand, security, and UX policies, with conflicts called out. |
+<table>
+  <thead>
+    <tr>
+      <th width="200">Skill</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="skills/git-commit-message/SKILL.md"><code>git-commit-message</code></a></td>
+      <td>Writes commit messages that follow the <a href="https://www.conventionalcommits.org/en/v1.0.0/#specification">Conventional Commits 1.0.0</a> spec, based on the staged diff.</td>
+    </tr>
+    <tr>
+      <td><a href="skills/sdlc-grill-me/SKILL.md"><code>sdlc-grill-me</code></a></td>
+      <td>Questions you about a new idea one question at a time, then records the intent in <code>sdlc/&lt;timestamp&gt;-&lt;slug&gt;/intent.md</code> for later planning.</td>
+    </tr>
+    <tr>
+      <td><a href="skills/sdlc-design/SKILL.md"><code>sdlc-design</code></a></td>
+      <td>Turns an <code>intent.md</code> from <code>sdlc-grill-me</code> into a requirements and design spec (<code>spec.md</code> in the same folder), checked against brand, security, and UX policies, with conflicts called out.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Layout
 
