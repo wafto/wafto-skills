@@ -26,6 +26,10 @@ Claude Code loads user-level skills from `~/.claude/skills/<skill-name>/SKILL.md
       <td><a href="skills/sdlc-design/SKILL.md"><code>sdlc-design</code></a></td>
       <td>Turns an <code>intent.md</code> from <code>sdlc-grill-me</code> into a requirements and design spec (<code>spec.md</code> in the same folder), checked against brand, security, and UX policies, with conflicts called out.</td>
     </tr>
+    <tr>
+      <td><a href="skills/ux-atomic-component/SKILL.md"><code>ux-atomic-component</code></a></td>
+      <td>Creates a basic component in the project's framework (React, Vue, Svelte, or Angular), placed and composed according to Brad Frost's <a href="https://atomicdesign.bradfrost.com/chapter-2/#the-atomic-design-methodology">atomic design</a> stages: atoms, molecules, organisms, templates, and pages.</td>
+    </tr>
   </tbody>
 </table>
 
