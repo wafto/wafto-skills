@@ -31,7 +31,7 @@ Claude Code loads user-level skills from `~/.claude/skills/<skill-name>/SKILL.md
       <td>Turns an <code>intent.md</code> and <code>spec.md</code> into an implementation plan (<code>plan.md</code> in the same folder) naming the files that change, the order of the work, the risks, and the tests that prove it. Interrogates the plan and iterates until an engineer with no context could implement it from the plan alone.</td>
     </tr>
     <tr>
-      <td><a href="skills/sdlc-implement/SKILL.md"><code>sdlc-implement</code></a></td>
+      <td><a href="skills/sdlc-implement-plan/SKILL.md"><code>sdlc-implement-plan</code></a></td>
       <td>Implements a <code>plan.md</code> step by step with test-driven development ("make it work, make it right, make it fast"), one commit per step. Departures from the plan are recorded in <code>plan.md</code> in the same commit, enforced by a hook that blocks commits touching files the plan doesn't name.</td>
     </tr>
     <tr>

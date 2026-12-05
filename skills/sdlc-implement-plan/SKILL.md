@@ -1,5 +1,5 @@
 ---
-name: sdlc-implement
+name: sdlc-implement-plan
 description: Implement an `sdlc/<timestamp>-<slug>/plan.md` (written by sdlc-build-plan) step by step with test-driven development, following Kent Beck's "Make it work, make it right, make it fast", committing each step with its tests, and updating plan.md in the same commit whenever the implementation departs from the plan. Use when the user asks to implement, build, or execute a plan, says "implement the plan", or wants the step that follows sdlc-build-plan.
 license: MIT
 metadata:
@@ -10,10 +10,10 @@ hooks:
     - matcher: "Bash"
       hooks:
         - type: command
-          command: 'bash "${CLAUDE_SKILL_DIR:-$HOME/.claude/skills/sdlc-implement}/scripts/check-plan-sync.sh"'
+          command: 'bash "${CLAUDE_SKILL_DIR:-$HOME/.claude/skills/sdlc-implement-plan}/scripts/check-plan-sync.sh"'
 ---
 
-# SDLC Implement
+# SDLC Implement plan
 
 This is the fourth step, after `sdlc-grill-me`, `sdlc-design`, and `sdlc-build-plan`. Take a `plan.md` and turn it into working, tested, committed code, one step at a time.
 
@@ -97,7 +97,7 @@ The hook is mechanical. It catches unplanned files, not a different approach ins
 The hook only runs in this Claude Code session. To enforce the same check on every commit in the repository, including the engineer's own, the script also works as a git pre-commit hook:
 
 ```sh
-bash /absolute/path/to/sdlc-implement/scripts/check-plan-sync.sh --git
+bash /absolute/path/to/sdlc-implement-plan/scripts/check-plan-sync.sh --git
 ```
 
 Resolve the absolute path from `${CLAUDE_SKILL_DIR}` when installing it, because that variable isn't set outside Claude Code. Offer to install it, but only do it if the user agrees. Never overwrite an existing `.git/hooks/pre-commit`. If the project uses a hook manager (husky, lefthook, pre-commit, Captain Hook, GrumPHP), add it to that configuration instead, and keep in mind that committing that configuration affects the whole team.
