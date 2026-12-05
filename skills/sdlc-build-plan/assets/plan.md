@@ -5,6 +5,8 @@
 - **Intent:** [intent.md](intent.md)
 - **Spec:** [spec.md](spec.md)
 - **Status:** <draft | ready | blocked: reason>
+  <!-- sdlc-implement-plan later sets: implementing | implemented |
+  implemented: open questions -->
 
 ## Summary
 
@@ -24,6 +26,9 @@ step, and anything an implementer must know before starting.>
 
 ## Files that change
 
+<Every file, as a full repo-relative path in backticks. sdlc-implement-plan
+blocks any commit that touches a file not listed here.>
+
 | Path | Change | Step | Why |
 | --- | --- | --- | --- |
 | `path/to/file.ext` | <new / modified / deleted / renamed> | S1 | <what changes and which requirement it serves> |
@@ -32,6 +37,7 @@ step, and anything an implementer must know before starting.>
 
 ### S1. <Short title>
 
+- **Status:** not started
 - **Implements:** <FR-1, NFR-2>
 - **Depends on:** <none, or earlier steps and prerequisites>
 - **Files:** `path/to/file.ext`, `path/to/test.ext`
@@ -39,10 +45,13 @@ step, and anything an implementer must know before starting.>
   1. <Concrete change, precise enough that two engineers would make the
      same one. Signatures or short snippets only where they remove
      ambiguity.>
-- **Prove:** <tests to write or update, what they assert, and the
-  command to run them>
-- **Done when:** <checkable condition, e.g. "`<command>` passes and the
-  new test fails if the guard in X is removed">
+- **Prove:** <tests to write or update, one per line, each with what it
+  asserts, and the command to run them. For a step with no behaviour to
+  test (migration, config, CI, dependency, docs), the check that proves
+  it instead>
+- **Done when:** <checkable condition with the command that checks it,
+  e.g. "`<command>` passes and the new test fails if the guard in X is
+  removed">
 - **Rollback:** <how to undo this step, if it's not just a revert>
 
 ## Proof
@@ -103,3 +112,8 @@ found and how they were fixed.>
 
 **Cold read, round 1**
 <gaps found, and fixes>
+
+## Implementation log
+
+<Filled in by sdlc-implement-plan: departures from the plan, who approved
+them, flaky tests, and where work stopped. Leave empty.>

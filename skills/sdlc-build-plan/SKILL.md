@@ -36,13 +36,13 @@ The user can stop at any time ("that's enough", "write it up"). Then write the f
 
 ## Planning rules
 
-- **Files that change.** List every file that will be created, modified, deleted, or renamed, with what changes in it and why. Group by step. Include tests, migrations, config, and docs, not just source files. No "and related files" or "etc.".
+- **Files that change.** List every file that will be created, modified, deleted, or renamed, with what changes in it and why. Group by step. Include tests, migrations, config, and docs, not just source files. No "and related files", "etc.", or globs. Write each path as a full repo-relative path in backticks (`` `src/orders/retry.ts` ``): `sdlc-implement-plan` checks every commit against this table and blocks files that aren't listed in it.
 - **Order of work.** Break the work into numbered steps. Each step:
   - is small enough to review on its own, ideally one commit or one pull request;
   - leaves the codebase building, with tests passing, so the work can stop or be shipped after any step;
   - lists its prerequisites (earlier steps, migrations, flags, access, data);
   - says exactly what to do, in terms concrete enough that two engineers would make the same change;
-  - names the tests that prove it and the command to run them;
+  - names the tests that prove it, one by one, and the command to run them (they're implemented test-first, one at a time). A step with no behaviour to test, such as a migration, config, CI, a dependency upgrade, or docs, names the check that proves it instead;
   - ends with a "done when" that someone else can check.
 
   Order the steps so that dependencies come first (schema before code that reads it, interfaces before callers), risk surfaces early (do the step most likely to invalidate the plan first, or spike it), and backwards-incompatible changes come behind a flag or after the code that tolerates both states. Write the test before or with the change it proves, not in a final "add tests" step.
@@ -79,6 +79,6 @@ Read the template at [`assets/plan.md`](assets/plan.md) (relative to this skill'
 
 - **Author** is the person who asked for the plan. Use their name only, from `git config user.name`, and no email. If it's not set, ask.
 - **Created** comes from `date "+%Y-%m-%d %H:%M"`. Don't guess it.
-- **Status** is `ready` only if the cold-read check passed and there are no blocking open questions. Otherwise it's `draft` or `blocked`, with the reason.
+- **Status** is `ready` only if the cold-read check passed and there are no blocking open questions. Otherwise it's `draft` or `blocked`, with the reason. Leave the later statuses (`implementing`, `implemented`), each step's `not started` status, and the empty "Implementation log" section as the template has them: `sdlc-implement-plan` fills them in.
 - Give every step an ID (`S1`, `S2`) and trace it to the spec requirements it implements. Every spec requirement must map to at least one step and at least one proof. Anything you can't map goes under open questions.
 - Don't edit `intent.md` or `spec.md`.
