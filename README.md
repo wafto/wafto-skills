@@ -31,6 +31,10 @@ Claude Code loads user-level skills from `~/.claude/skills/<skill-name>/SKILL.md
       <td>Turns an <code>intent.md</code> and <code>spec.md</code> into an implementation plan (<code>plan.md</code> in the same folder) naming the files that change, the order of the work, the risks, and the tests that prove it. Interrogates the plan and iterates until an engineer with no context could implement it from the plan alone.</td>
     </tr>
     <tr>
+      <td><a href="skills/sdlc-implement/SKILL.md"><code>sdlc-implement</code></a></td>
+      <td>Implements a <code>plan.md</code> step by step with test-driven development ("make it work, make it right, make it fast"), one commit per step. Departures from the plan are recorded in <code>plan.md</code> in the same commit, enforced by a hook that blocks commits touching files the plan doesn't name.</td>
+    </tr>
+    <tr>
       <td><a href="skills/ux-atomic-component/SKILL.md"><code>ux-atomic-component</code></a></td>
       <td>Creates a basic component in the project's framework (React, Vue, Svelte, or Angular), placed and composed according to Brad Frost's <a href="https://atomicdesign.bradfrost.com/chapter-2/#the-atomic-design-methodology">atomic design</a> stages: atoms, molecules, organisms, templates, and pages.</td>
     </tr>
