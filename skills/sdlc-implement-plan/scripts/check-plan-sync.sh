@@ -13,12 +13,21 @@
 #   check-plan-sync.sh          Claude Code PreToolUse hook on Bash. Reads
 #                               the hook JSON on stdin, only acts on
 #                               `git commit`, blocks with exit code 2.
+#                               Finds the repository from the command
+#                               (`cd <dir>`, `git -C <dir>`), not only from
+#                               the session's directory.
 #   check-plan-sync.sh --git    Git pre-commit hook. Checks the index,
 #                               blocks with exit code 1.
 #
 # This is a mechanical check. It catches unplanned files, not every
 # kind of departure (a different approach inside a planned file, a
 # skipped test). Those are recorded by the skill, not this script.
+#
+# Exit code 2 blocks the tool call, and bash also exits 2 on a syntax
+# error, which would block every Bash call. The hook command in SKILL.md
+# runs `bash -n` first and skips the check if this file doesn't parse.
+# Keep it working on bash 3.2 (macOS), and run
+# scripts/test-check-plan-sync.sh after every change.
 
 set -euo pipefail
 
@@ -29,6 +38,15 @@ block() {
   echo "plan.md is out of sync with this commit:" >&2
   printf '%s\n' "$@" >&2
   if [[ "$mode" == git ]]; then exit 1; else exit 2; fi
+}
+
+# Resolves a `cd` or `-C` argument (quotes and `~` allowed) against a base.
+resolve_dir() {
+  local base=$1 path=$2
+  path=${path#\"}; path=${path%\"}
+  path=${path#\'}; path=${path%\'}
+  [[ $path == "~" || $path == "~/"* ]] && path="$HOME${path:1}"
+  if [[ $path == /* ]]; then echo "$path"; else echo "$base/$path"; fi
 }
 
 include_unstaged=false
@@ -42,8 +60,14 @@ if [[ "$mode" == claude ]]; then
   command=$(jq -r '.tool_input.command // empty' <<<"$input")
   cwd=$(jq -r '.cwd // empty' <<<"$input")
 
-  # Only `git commit` (with or without global options like -C) matters.
-  if ! grep -Eq '(^|[;&|[:space:]])git([[:space:]]+-[^[:space:]]+([[:space:]]+[^-[:space:]][^[:space:]]*)?)*[[:space:]]+commit([[:space:]]|$)' <<<"$command"; then
+  # Only `git commit` matters, with or without global options before it
+  # (`git -C "my repo" commit`). Option values may be quoted.
+  path_re="(\"[^\"]*\"|'[^']*'|[^[:space:];&|)]+)"
+  option_value_re="(\"[^\"]*\"|'[^']*'|[^-[:space:]][^[:space:]]*)"
+  commit_re="git(([[:space:]]+-[^[:space:]]+([[:space:]]+$option_value_re)?)*)[[:space:]]+commit([[:space:]]|\$)"
+  # Keep regexes in variables: bash 3.2 can't parse `;&|(` inside [[ =~ ]].
+  commit_anywhere_re="(^|[;&|[:space:](])$commit_re"
+  if ! [[ $command =~ $commit_anywhere_re ]]; then
     exit 0
   fi
 
@@ -57,7 +81,28 @@ if [[ "$mode" == claude ]]; then
     include_unstaged=true
   fi
 
-  [[ -n "$cwd" ]] && cd "$cwd"
+  # The hook's `cwd` is the session's directory, not necessarily the
+  # repository being committed to. Follow what the command itself does
+  # before committing: every `cd <dir>` ahead of the commit, then
+  # `git -C <dir> commit`.
+  dir=${cwd:-$PWD}
+  prefix=""
+  git_options=""
+  if [[ $command =~ ^(.*)($commit_re) ]]; then
+    prefix=${BASH_REMATCH[1]}
+    git_options=${BASH_REMATCH[3]}
+  fi
+  cd_re="(^|[;&|(][[:space:]]*|[[:space:]])cd[[:space:]]+$path_re"
+  rest=$prefix
+  while [[ $rest =~ $cd_re ]]; do
+    dir=$(resolve_dir "$dir" "${BASH_REMATCH[2]}")
+    rest=${rest#*"${BASH_REMATCH[0]}"}
+  done
+  if [[ $git_options =~ -C[[:space:]]+$path_re ]]; then
+    dir=$(resolve_dir "$dir" "${BASH_REMATCH[1]}")
+  fi
+
+  cd "$dir" 2>/dev/null || exit 0
 fi
 
 root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0

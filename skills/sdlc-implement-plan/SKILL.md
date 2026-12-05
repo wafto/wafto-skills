@@ -10,7 +10,7 @@ hooks:
     - matcher: "Bash"
       hooks:
         - type: command
-          command: 'bash "${CLAUDE_SKILL_DIR:-$HOME/.claude/skills/sdlc-implement-plan}/scripts/check-plan-sync.sh"'
+          command: 's="${CLAUDE_SKILL_DIR:-$HOME/.claude/skills/sdlc-implement-plan}/scripts/check-plan-sync.sh"; if bash -n "$s" 2>/dev/null; then bash "$s"; else echo "check-plan-sync.sh has a syntax error, so plan sync was not checked" >&2; fi'
 ---
 
 # SDLC Implement plan
@@ -124,13 +124,15 @@ Never edit `intent.md` or `spec.md`. If the implementation shows that the spec i
 
 ## Sync hook
 
-While this skill is active, a `PreToolUse` hook runs [`scripts/check-plan-sync.sh`](scripts/check-plan-sync.sh) before every Bash command. On `git commit`, it finds the plan whose status is `implementing` and blocks the commit if it changes any file that isn't listed, as a full repo-relative path in backticks (`` `src/orders/retry.ts` ``), in the plan's "Files that change" section. A path mentioned anywhere else in the plan doesn't count. The file has to be listed in the version of `plan.md` that is being committed, so the only way through is to stage the plan update together with the code. Files inside the plan's own `sdlc/` folder are always allowed.
+While this skill is active, a `PreToolUse` hook runs [`scripts/check-plan-sync.sh`](scripts/check-plan-sync.sh) before every Bash command. On `git commit`, it works out which repository the commit is for, following any `cd <dir>` before the commit and `git -C <dir>`, so it still works when the repository isn't the session's directory. Then it finds the plan whose status is `implementing` and blocks the commit if it changes any file that isn't listed, as a full repo-relative path in backticks (`` `src/orders/retry.ts` ``), in the plan's "Files that change" section. A path mentioned anywhere else in the plan doesn't count. The file has to be listed in the version of `plan.md` that is being committed, so the only way through is to stage the plan update together with the code. Files inside the plan's own `sdlc/` folder are always allowed.
 
 It also blocks `git add ... && git commit` in a single command, because a hook that runs before the command can't see what that command is about to stage.
 
 When the hook blocks a commit, it's telling you about a departure. Treat it as one (see above). Don't work around the hook, don't rename files to dodge it, and don't add a path to the plan without updating the step and the implementation log too.
 
 The hook is mechanical. It catches unplanned files, not a different approach inside a planned file, or a skipped test. Those are your responsibility.
+
+If the hook's script has a syntax error, the hook skips the check and prints a warning instead of blocking. If you see that warning, tell the user: the commits it let through weren't checked. After changing the script, run `bash scripts/test-check-plan-sync.sh`.
 
 The hook only runs in this Claude Code session. To enforce the same check on every commit in the repository, including the engineer's own, the script also works as a git pre-commit hook:
 
