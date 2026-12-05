@@ -30,11 +30,11 @@ Two rules run through everything:
    - If the status is `draft` or `blocked`, say so and stop unless the user decides to go ahead. Record that decision, and who made it, in the implementation log.
 2. **Read the intent, the spec, and the plan fully.** The plan is the source of truth for *how* to build; the spec and intent explain *why*, which you need when a step turns out to be wrong.
 3. **Prepare.**
-   - The working tree must be clean. If it isn't, ask the user what to do with the changes. Don't stash or discard them yourself.
+   - The working tree must be clean, apart from the plan's own `sdlc/` folder. Uncommitted `intent.md`, `spec.md`, or `plan.md` there are expected: they go into the start commit. For any other change, ask the user what to do with it. Don't stash or discard it yourself.
    - If you're on the default branch, propose a branch named after the plan's slug and create it once the user agrees.
    - Run the full test suite, lint, and type check with the commands in the plan's "Before you start". If anything fails before you've changed anything, stop and report it. Don't build on a red baseline.
    - Find the engineer's own skills and decide which steps each one covers. See "Use the engineer's skills" below. Tell the user which skills you'll use for which steps.
-   - Set the plan's status to `implementing`, add an empty "Implementation log" section at the end if it's missing (plans from older templates may lack it, along with the per-step status lines), and commit that on its own (`chore(sdlc): start implementing <slug>`). This also arms the sync hook (see below).
+   - Set the plan's status to `implementing`, add an empty "Implementation log" section at the end if it's missing (plans from older templates may lack it, along with the per-step status lines), and commit that, together with any uncommitted files in the plan's `sdlc/` folder, on its own (`chore(sdlc): start implementing <slug>`). This also arms the sync hook (see below).
    - Tell the user how you'll commit: one commit per step (more for a large step), on this branch, never pushed unless they ask.
 4. **Implement each step in order.** Set the step's status to `in progress` when you start it. See "Per step" below. When resuming, start at the first step not marked done, and check that the steps marked done really are (their tests pass). If a step is `in progress`, read its status note and the last commit, and continue from there.
 5. **Finish.** See "Finish" below.
@@ -42,7 +42,7 @@ Two rules run through everything:
 The user can stop at any time:
 
 - **Between steps:** leave the plan's status as `implementing` and commit nothing extra. The next session resumes at the first step not marked done.
-- **In the middle of a step:** don't discard or stash the work. Set the step's status to `in progress: <what's done, what's next, which test is failing and why>`, and commit the work and the plan together, with a subject that marks it as unfinished, for example `chore(S3): wip, retry loop works, backoff not started`. This is the only commit allowed to have failing tests. The next session continues on top of it. Don't squash or rewrite it unless the user asks.
+- **In the middle of a step:** don't discard or stash the work. Set the step's status to `in progress: <what's done, what's next, which test is failing and why>`, and commit the work and the plan together, with a description that says what's done and marks the step as unfinished, for example `feat(orders): add retry loop, backoff still missing (S3, in progress)`. Don't write "wip": commit-message conventions such as `git-commit-message` reject it. This is the only commit allowed to have failing tests. The next session continues on top of it. Don't squash or rewrite it unless the user asks.
 
 ## Use the engineer's skills
 
@@ -65,7 +65,7 @@ Work through the step following Kent Beck's **"Make it work, make it right, make
 
 The step's "Prove" is the checklist of tests the step needs. Take them one at a time: each pass through red, work, and right adds exactly one test, and the loop ends when every test in "Prove" exists and passes.
 
-1. **Red.** Write the next test from "Prove". Run it and confirm it fails, *for the reason you expect*: an assertion about the missing behaviour, not a syntax error, a missing import, or a broken fixture. If the new test passes before you've written any code for it, stop. Either the behaviour already exists or the test proves nothing. Find out which before going on.
+1. **Red.** Write the next test from "Prove". Run it and confirm it fails, *for the reason you expect*: an assertion about the missing behaviour, not a syntax error, a missing import, or a broken fixture. For a new module or function, first add an empty stub (for example `export function splitShares() {}`) so the test fails on its assertion rather than on the import. If the new test passes before you've written any code for it, stop. Either the behaviour already exists or the test proves nothing. Find out which with a mutation: temporarily break the code the test is meant to guard (swap an operator, remove a guard, return early), check that the test now fails, and restore the code. If it still passes, fix the test. With a detailed plan, many tests pass the moment they're written because earlier code already implements them; that's expected, but each one still gets the mutation check.
 2. **Make it work.** Write the simplest code that makes the failing test pass. Don't generalise, optimise, or tidy yet. Run the step's tests until they're green.
 3. **Make it right.** With every test green, refactor both the code and the tests: names, duplication, structure, and the project's conventions and coding standards. Run the step's tests after each refactoring move. Never change behaviour in this phase. If you find behaviour that needs to change, go back to red with a new test.
 
@@ -73,9 +73,10 @@ Go back to red for the next test in "Prove" until there are none left. Then, onc
 
 4. **Make it fast.** Only when the plan, a spec requirement (usually an NFR), or a measurement calls for it. First write a test or benchmark that captures the performance target and confirm it fails. Then optimise until it passes, keeping every other test green. If nothing calls for speed, skip this phase and say so; don't optimise on a hunch.
 5. **Check the whole step.** Run the full test suite, lint, and the type check. If a test fails and looks flaky (it passes on a rerun with no change), rerun it once to confirm, note it in the implementation log, and tell the user. Don't mark a flaky test as skipped and don't retry until it happens to pass.
-6. **Check "done when".** Verify the step's "Done when" condition literally, with the command it names. If the step has manual checks you can't run, list them for the user.
-7. **Sync the plan.** Set the step's status in `plan.md` to `done` (with the skills that shaped it, see above), and record any departure (see below) in the same edit.
-8. **Commit.** Stage the code, the tests, and `plan.md` in one command, then commit in a separate command, so the sync hook sees what's staged. Write the message with the `git-commit-message` skill (or Conventional Commits if it isn't installed), and reference the step ID (for example `feat(orders): retry failed payments with backoff (S3)`). Never use `--no-verify` and never amend a commit you didn't make in this session.
+6. **Review the diff.** Read `git diff` for the step against its "Do". Revert anything the step didn't ask for, such as a reworded paragraph or an unrelated tidy-up in a planned file, or treat it as a departure. The hook can't see extra changes inside a planned file.
+7. **Check "done when".** Verify the step's "Done when" condition literally, with the command it names. If the step has manual checks you can't run, list them for the user.
+8. **Sync the plan.** Set the step's status in `plan.md` to `done` (with the skills that shaped it, see above), and record any departure (see below) in the same edit.
+9. **Commit.** Stage the code, the tests, and `plan.md` in one command, then commit in a separate command, so the sync hook sees what's staged. Write the message with the `git-commit-message` skill (or Conventional Commits if it isn't installed), and reference the step ID (for example `feat(orders): retry failed payments with backoff (S3)`). Never use `--no-verify` and never amend a commit you didn't make in this session.
 
 ## Steps without a test to write
 
@@ -93,6 +94,7 @@ If a step's "Done when" doesn't name a check like this, that's a gap in the plan
 A departure is anything that makes `plan.md` no longer describe what was built:
 
 - a file changed, added, or removed that the plan doesn't name, or a named file that turned out not to need changing;
+- a change inside a planned file that its step doesn't ask for;
 - a different approach, signature, schema, or order than the plan says;
 - a test added, dropped, or changed from what "Prove" names;
 - a step split, merged, added, skipped, or reordered;
@@ -130,7 +132,7 @@ It also blocks `git add ... && git commit` in a single command, because a hook t
 
 When the hook blocks a commit, it's telling you about a departure. Treat it as one (see above). Don't work around the hook, don't rename files to dodge it, and don't add a path to the plan without updating the step and the implementation log too.
 
-The hook is mechanical. It catches unplanned files, not a different approach inside a planned file, or a skipped test. Those are your responsibility.
+The hook is mechanical. It catches unplanned files, not a different approach inside a planned file, extra changes inside a planned file, or a skipped test. Those are your responsibility (see "Review the diff" in "Per step").
 
 If the hook's script has a syntax error, the hook skips the check and prints a warning instead of blocking. If you see that warning, tell the user: the commits it let through weren't checked. After changing the script, run `bash scripts/test-check-plan-sync.sh`.
 
@@ -140,7 +142,7 @@ The hook only runs in this Claude Code session. To enforce the same check on eve
 bash /absolute/path/to/sdlc-implement-plan/scripts/check-plan-sync.sh --git
 ```
 
-Resolve the absolute path from `${CLAUDE_SKILL_DIR}` when installing it, because that variable isn't set outside Claude Code. Offer to install it, but only do it if the user agrees, and warn them first: while a plan on the current branch is `implementing`, it blocks *every* commit on that branch that touches a file the plan doesn't list, including their own quick fixes. Never overwrite an existing `.git/hooks/pre-commit`. If the project uses a hook manager (husky, lefthook, pre-commit, Captain Hook, GrumPHP), add it to that configuration instead, and keep in mind that committing that configuration affects the whole team.
+Use the absolute path `${CLAUDE_SKILL_DIR}/scripts/check-plan-sync.sh` in the pre-commit hook. Offer to install it, but only do it if the user agrees, and warn them first: while a plan on the current branch is `implementing`, it blocks *every* commit on that branch that touches a file the plan doesn't list, including their own quick fixes. Never overwrite an existing `.git/hooks/pre-commit`. If the project uses a hook manager (husky, lefthook, pre-commit, Captain Hook, GrumPHP), add it to that configuration instead, and keep in mind that committing that configuration affects the whole team.
 
 ## Finish
 
