@@ -25,13 +25,14 @@ The plan is not the implementation. Don't write the code. Signatures, file skele
 2. **Read both fully.** The intent is the source of truth for *what* and *why*; the spec is the source of truth for *how*. The plan implements the spec. Don't quietly redesign it.
    - If the spec's status is `blocked`, or it has unresolved conflicts that affect the work, tell the user. Plan only if they decide to go ahead, and record that decision and who made it.
    - If the spec turns out to be wrong or incomplete once you look at the code, don't patch it in the plan silently. Raise it with the user, and record the deviation under "Deviations from the spec".
-3. **Study the codebase.** Verify every file the spec's "Affected areas" names, and find the ones it missed: callers, tests, fixtures, factories, migrations, config, routes, translations, docs, CI. Find how tests are written and run here, and the exact commands for tests, lint, type checks, and build. Every path in the plan must be real (or explicitly marked as new), and every command must be one that works in this repository.
+3. **Study the codebase.** Verify every file the spec's "Affected areas" names, and find the ones it missed: callers, tests, fixtures, factories, migrations, config, routes, translations, docs, CI. Find how tests are written and run here, and the exact commands for tests, lint, type checks, and build. Every path in the plan must be real (or explicitly marked as new), and every command must be one that works in this repository: run each one once and check it does what its name says. A command that passes without checking what it claims to (for example, a lint script that only checks one file) goes under "Before you start" as a known gap.
 4. **Find the engineer's skills.** See "Use the engineer's skills" below. Do this before drafting, so the plan follows them from the start.
 5. **Draft the plan.** See "Planning rules" below.
 6. **Interrogate the plan.** See "Interrogation" below. This is the core of the skill. Don't skip it, even for small changes.
 7. **Cold-read check.** See "Cold-read check" below. Fix every gap it finds, then check again until it passes.
-8. **Confirm.** Summarise the plan in a few bullets: the order of the work, the riskiest step, the main alternatives rejected, and anything still open. Ask the user whether anything is wrong or missing, and correct what they flag.
+8. **Confirm.** Summarise the plan in a few bullets: the order of the work, the riskiest step, the main alternatives rejected, and anything still open. Ask the user whether anything is wrong or missing, and correct what they flag. Only now, after the user confirms, can the status become `ready`.
 9. **Write the file.** See "Output" below. Tell the user the path and list any open questions or deviations from the spec.
+10. **Offer to commit it.** Ask whether to commit `plan.md` on its own. Commit only if the user agrees, writing the message with the `git-commit-message` skill when it's installed (otherwise Conventional Commits), for example `docs(sdlc): add <slug> plan`. If they'd rather not, leave it uncommitted: `sdlc-implement-plan` accepts uncommitted files in this `sdlc/<timestamp>-<slug>/` folder and commits them in its start commit.
 
 The user can stop at any time ("that's enough", "write it up"). Then write the file with what you have, set the status to `draft`, and list everything unresolved, including whether the cold-read check was run, under open questions.
 
@@ -50,7 +51,7 @@ The engineer's own skills encode how they want work done: where files go, how th
 
 ## Planning rules
 
-- **Files that change.** List every file that will be created, modified, deleted, or renamed, with what changes in it and why. Group by step. Include tests, migrations, config, and docs, not just source files. No "and related files", "etc.", or globs. Write each path as a full repo-relative path in backticks (`` `src/orders/retry.ts` ``): `sdlc-implement-plan` checks every commit against this table and blocks files that aren't listed in it.
+- **Files that change.** List every file that will be created, modified, deleted, or renamed, with what changes in it and why. Group by step. Include tests, migrations, config, and docs, not just source files. No "and related files", "etc.", or globs. List only files a step actually changes: a file the spec mentions but the plan leaves alone goes under "Deviations from the spec", not here, because every listed path is one the hook will let through. Write each path as a full repo-relative path in backticks (`` `src/orders/retry.ts` ``): `sdlc-implement-plan` checks every commit against this table and blocks files that aren't listed in it.
 - **Order of work.** Break the work into numbered steps. Each step:
   - is small enough to review on its own, ideally one commit or one pull request;
   - leaves the codebase building, with tests passing, so the work can stop or be shipped after any step;
@@ -64,6 +65,7 @@ The engineer's own skills encode how they want work done: where files go, how th
 - **Proof.** Every functional requirement, non-functional requirement, and acceptance criterion in the spec maps to at least one test or check, with its type (unit, integration, end-to-end, migration, manual, monitoring), its location, and what it asserts. Anything that can't be proven automatically gets a manual check with exact steps and expected results. Any requirement without proof goes under open questions.
 - **Rollout and rollback.** If the spec has a rollout section, turn it into steps: flag creation and removal, migration order, deploy order across services, and how to undo each step that's hard to reverse.
 - Mark anything you inferred rather than took from the intent, the spec, or the code as "(inferred)".
+- **Compute every number you state,** in questions as much as in the document: run the arithmetic (for example with a one-line script) instead of working it out in your head. Worked examples are easy to get wrong, and people act on them. If you can't compute an example, describe it without numbers rather than inventing them. Every expected value in "Prove" and "Done when" must be computed this way.
 
 ## Interrogation
 
@@ -84,7 +86,7 @@ Once the interrogation is done, test the plan against a reader who has no contex
 - If the Agent tool is available, spawn a fresh subagent (not a fork, which would inherit this conversation). Give it only the path to `plan.md` (write a draft first, marked `draft`) and the repository. Tell it to act as an engineer about to implement the plan, without making any changes, and to report every point where it would have to stop and ask, guess between two readings, or look for something the plan doesn't point to. Don't give it your conclusions or tell it what to look for beyond that.
 - If no subagent is available, do the check yourself: re-read the plan as if you'd never seen the conversation, step by step, and ask at each step whether the reader knows exactly which file to open, what to change, how to run the tests, and how to tell they're done.
 
-Treat every gap as a defect in the plan. Fix it, or ask the user if you can't, and check again. Record each round's findings, and what you changed, in the interrogation log. The plan passes when a round finds no gaps that would block an implementer.
+Treat every gap as a defect in the plan. Fix it, or ask the user if you can't, and check again. Record each round's findings, and what you changed, in the interrogation log. The plan passes when a round finds no gaps that would block an implementer *and* the text it read is the final text. Fixes made after the last round are unchecked: run another round, or, for small fixes, re-read every edited passage in context and check that each still reads correctly on its own.
 
 ## Output
 
@@ -92,8 +94,8 @@ Write `plan.md` in the same folder as the `intent.md` and `spec.md` it was built
 
 Read the template at [`assets/plan.md`](assets/plan.md) (relative to this skill's directory) and fill it in. Replace every `<placeholder>`. Leave out sections that don't apply instead of padding them. Never drop the files that change, order of work, risks, or proof sections. If one of them is genuinely empty, say so explicitly and why.
 
-- **Author** is the person who asked for the plan. Use their name only, from `git config user.name`, and no email. If it's not set, ask.
+- **Author:** propose the name from `git config user.name` (name only, no email) and confirm it during the confirm step. It's a default, not the answer: the person who asked for the plan may not be the one at the keyboard, for example when someone runs this on behalf of a stakeholder. If several people asked for it, list each of them.
 - **Created** comes from `date "+%Y-%m-%d %H:%M"`. Don't guess it.
-- **Status** is `ready` only if the cold-read check passed and there are no blocking open questions. Otherwise it's `draft` or `blocked`, with the reason. Leave the later statuses (`implementing`, `implemented`), each step's `not started` status, and the empty "Implementation log" section as the template has them: `sdlc-implement-plan` fills them in.
+- **Status** is `ready` only if the cold-read check passed on the final text, there are no blocking open questions, and the user confirmed the plan. Otherwise it's `draft` or `blocked`, with the reason. Leave the later statuses (`implementing`, `implemented`), each step's `not started` status, and the empty "Implementation log" section as the template has them: `sdlc-implement-plan` fills them in.
 - Give every step an ID (`S1`, `S2`) and trace it to the spec requirements it implements. Every spec requirement must map to at least one step and at least one proof. Anything you can't map goes under open questions.
 - Don't edit `intent.md` or `spec.md`.
