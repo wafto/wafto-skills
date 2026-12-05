@@ -3,10 +3,11 @@
 # Blocks a commit that changes files its active plan.md doesn't name.
 #
 # A plan is active when its `- **Status:**` line says `implementing`.
-# Every file the commit adds, modifies, deletes, or renames must appear
-# in the version of plan.md that the commit itself will contain. So a
-# departure from the plan's file list can only be committed together
-# with the plan.md change that records it.
+# Every file the commit adds, modifies, deletes, or renames must be
+# listed, as a full repo-relative path in backticks, in the "Files that
+# change" section of the version of plan.md that the commit itself will
+# contain. So a departure from the plan's file list can only be
+# committed together with the plan.md change that records it.
 #
 # Two modes:
 #   check-plan-sync.sh          Claude Code PreToolUse hook on Bash. Reads
@@ -93,12 +94,19 @@ if $include_unstaged; then
   changed=$(printf '%s\n%s\n' "$changed" "$(git diff --name-only --no-renames)")
 fi
 
+# Only the "Files that change" section counts: a path mentioned in
+# passing (risks, alternatives, the log) isn't a planned change.
+files_section=$(awk '
+  /^## / { in_section = ($0 ~ /^## Files that change[[:space:]]*$/) ; next }
+  in_section
+' <<<"$plan_text")
+
 missing=()
 while IFS= read -r file; do
   [[ -z "$file" ]] && continue
   # The sdlc folder of the plan itself is always allowed.
   [[ "$file" == "$plan_dir"/* ]] && continue
-  if ! grep -Fq -- "$file" <<<"$plan_text"; then
+  if ! grep -Fq -- "\`$file\`" <<<"$files_section"; then
     missing+=("  - $file")
   fi
 done < <(sort -u <<<"$changed")
@@ -106,12 +114,16 @@ done < <(sort -u <<<"$changed")
 [[ ${#missing[@]} -eq 0 ]] && exit 0
 
 hint="stage the updated plan.md"
+if [[ -z "$files_section" ]]; then
+  missing+=("  ($plan has no \"## Files that change\" section, so nothing counts as planned)")
+fi
 if ! git diff --cached --quiet -- "$plan" 2>/dev/null; then
   hint="add them to the staged plan.md"
 fi
 
-block "- This commit changes files that $plan doesn't name:" \
+block "- This commit changes files that the \"Files that change\" section of $plan doesn't list:" \
       "${missing[@]}" \
-      "- This is a departure from the plan. Record it in plan.md (Files that change," \
-      "  the step it belongs to, and the Implementation log), $hint," \
+      "- This is a departure from the plan. Record it in plan.md (add each path in" \
+      "  backticks to Files that change, update the step it belongs to, and add an" \
+      "  Implementation log entry), $hint," \
       "  and commit both together."
