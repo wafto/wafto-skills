@@ -71,6 +71,8 @@ stage src/c.ts
 expect 0 "non-commit command is ignored" "$repo" 'ls'
 expect 2 "add and commit in one command is blocked" "$repo" 'git add src/c.ts && git commit -m x'
 reset
+echo 2 >> "$elsewhere/file"
+expect 0 "add and commit in one command is fine without an active plan" "$elsewhere" 'git add file && git commit -m x'
 
 # Finding the repository when the session is somewhere else.
 stage src/c.ts

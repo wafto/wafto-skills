@@ -73,8 +73,10 @@ if [[ "$mode" == claude ]]; then
 
   # The hook runs before the command, so files staged by the same
   # command line (`git add x && git commit`) aren't in the index yet.
+  # Only a problem when a plan is active; checked further down.
+  stages_in_same_command=false
   if grep -Eq 'git[[:space:]]+(add|rm|mv)[[:space:]]' <<<"$command"; then
-    block "- Stage files in a separate command before \`git commit\`, so the staged set can be checked."
+    stages_in_same_command=true
   fi
   # `git commit -a` / `--all` also commits tracked, unstaged changes.
   if grep -Eq 'commit([[:space:]]+[^;&|]*)?[[:space:]](-[a-zA-Z]*a[a-zA-Z]*|--all)([[:space:]]|$)' <<<"$command"; then
@@ -118,6 +120,10 @@ while IFS= read -r plan; do
 done < <(ls sdlc/*/plan.md 2>/dev/null || true)
 
 [[ ${#active[@]} -eq 0 ]] && exit 0
+
+if [[ ${stages_in_same_command:-false} == true ]]; then
+  block "- Stage files in a separate command before \`git commit\`, so the staged set can be checked."
+fi
 
 if [[ ${#active[@]} -gt 1 ]]; then
   block "- More than one plan is marked \`implementing\`: ${active[*]}" \
