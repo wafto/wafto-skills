@@ -27,6 +27,7 @@ The spec describes *how* the system will meet the intent. It is not the implemen
 7. **Check compliance.** Fill in the compliance table, with one row for each applicable policy rule. Every row that is not "met" needs an entry under areas of concern.
 8. **Confirm.** Summarise the design, the key decisions, and every conflict in a few bullets. Ask the user whether anything is wrong or missing, and correct what they flag. Don't resolve conflicts on the user's behalf unless they decide them here. If they do, record the decision and who made it.
 9. **Write the file.** See "Output" below. Tell the user the path and list any unresolved conflicts.
+10. **Offer to commit it.** Ask whether to commit `spec.md` on its own. Commit only if the user agrees, writing the message with the `git-commit-message` skill when it's installed (otherwise Conventional Commits), for example `docs(sdlc): add <slug> spec`. If they'd rather not, leave it uncommitted: `sdlc-implement-plan` accepts uncommitted files in this `sdlc/<timestamp>-<slug>/` folder and commits them in its start commit.
 
 ## Policies
 
@@ -35,12 +36,12 @@ The spec has to conform to the project's **brand guidelines**, **security polici
 Collect them from every source available:
 
 - **Skills.** Look through the skills available in this session for any that cover brand, design system, security, UX, accessibility, privacy, or coding standards for the stack the feature touches. For example, use a PHP/Laravel guidelines skill if the feature touches a Laravel app. Load each relevant skill with the Skill tool and apply it. Don't rely on the skill's description alone.
-- **Repository.** Check `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `docs/`, ADRs, design tokens and theme files, component libraries, lint and formatter configs, and CI security checks such as SAST, dependency scanning, and secret scanning.
+- **Repository.** Check `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `docs/`, ADRs, design tokens and theme files, component libraries, lint and formatter configs, CI security checks such as SAST, dependency scanning, and secret scanning, and the project's task-runner scripts (`package.json` scripts, `composer.json` scripts, `Makefile`, `justfile`), which are often the only place quality gates are defined. Run each quality gate once (tests, lint, type check, build) instead of only reading it: a gate that doesn't do what its name says (for example, a lint script that only checks one file) is a finding, and goes under areas of concern.
 - **The intent itself.** Constraints the user stated count as policy for this feature.
 
 Rules:
 
-- List every source you used in the spec's "Policy sources" table.
+- List every source you used in the spec's "Policy sources" table. When no source covers most areas, as in a small project, collapse the areas with nothing into one row ("Brand, security, UX, accessibility: none found, because …") rather than a row each, and keep separate rows for the sources that exist.
 - **Never invent policy.** If no source covers an area (for example, there are no brand guidelines), write that in the table and under areas of concern. You may fall back to a recognised baseline, such as OWASP ASVS for security or WCAG 2.2 AA for accessibility, but label it as a baseline and not as company policy.
 - Quote or name the specific rule you're applying, so a reviewer can check it.
 
@@ -70,8 +71,9 @@ Write `spec.md` in the same folder as the `intent.md` it was built from.
 
 Read the template at [`assets/spec.md`](assets/spec.md) (relative to this skill's directory) and fill it in. Replace every `<placeholder>`. Leave out sections that don't apply instead of padding them. Never drop the compliance or areas-of-concern sections, though. If there are no concerns, say so explicitly.
 
-- **Author** is the person who asked for the spec. Use their name only, from `git config user.name`, and no email. If it's not set, ask.
+- **Author:** propose the name from `git config user.name` (name only, no email) and confirm it during the confirm step. It's a default, not the answer: the person who asked for the spec may not be the one at the keyboard, for example when someone runs this on behalf of a stakeholder. If several people asked for it, list each of them.
 - **Created** comes from `date "+%Y-%m-%d %H:%M"`. Don't guess it.
 - Give every requirement an ID (`FR-1`, `NFR-1`) and trace it to the intent section it comes from. Every intent goal and acceptance criterion must map to at least one requirement. Anything you can't map goes under areas of concern.
 - Mark anything you inferred rather than took from the intent, the code, or a policy as "(inferred)".
+- **Compute every number you state,** in questions as much as in the document: run the arithmetic (for example with a one-line script) instead of working it out in your head. Worked examples are easy to get wrong, and people act on them. If you can't compute an example, describe it without numbers rather than inventing them. Example outputs in the spec must come from the rules the spec defines, computed, never typed as placeholders.
 - Don't edit `intent.md`.
