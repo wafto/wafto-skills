@@ -26,13 +26,27 @@ The plan is not the implementation. Don't write the code. Signatures, file skele
    - If the spec's status is `blocked`, or it has unresolved conflicts that affect the work, tell the user. Plan only if they decide to go ahead, and record that decision and who made it.
    - If the spec turns out to be wrong or incomplete once you look at the code, don't patch it in the plan silently. Raise it with the user, and record the deviation under "Deviations from the spec".
 3. **Study the codebase.** Verify every file the spec's "Affected areas" names, and find the ones it missed: callers, tests, fixtures, factories, migrations, config, routes, translations, docs, CI. Find how tests are written and run here, and the exact commands for tests, lint, type checks, and build. Every path in the plan must be real (or explicitly marked as new), and every command must be one that works in this repository.
-4. **Draft the plan.** See "Planning rules" below.
-5. **Interrogate the plan.** See "Interrogation" below. This is the core of the skill. Don't skip it, even for small changes.
-6. **Cold-read check.** See "Cold-read check" below. Fix every gap it finds, then check again until it passes.
-7. **Confirm.** Summarise the plan in a few bullets: the order of the work, the riskiest step, the main alternatives rejected, and anything still open. Ask the user whether anything is wrong or missing, and correct what they flag.
-8. **Write the file.** See "Output" below. Tell the user the path and list any open questions or deviations from the spec.
+4. **Find the engineer's skills.** See "Use the engineer's skills" below. Do this before drafting, so the plan follows them from the start.
+5. **Draft the plan.** See "Planning rules" below.
+6. **Interrogate the plan.** See "Interrogation" below. This is the core of the skill. Don't skip it, even for small changes.
+7. **Cold-read check.** See "Cold-read check" below. Fix every gap it finds, then check again until it passes.
+8. **Confirm.** Summarise the plan in a few bullets: the order of the work, the riskiest step, the main alternatives rejected, and anything still open. Ask the user whether anything is wrong or missing, and correct what they flag.
+9. **Write the file.** See "Output" below. Tell the user the path and list any open questions or deviations from the spec.
 
 The user can stop at any time ("that's enough", "write it up"). Then write the file with what you have, set the status to `draft`, and list everything unresolved, including whether the cold-read check was run, under open questions.
+
+## Use the engineer's skills
+
+The engineer's own skills encode how they want work done: where files go, how they're named, how code is written and committed. `sdlc-implement-plan` follows them while implementing and treats any mismatch with the plan as a departure. So the plan must already agree with them, or every mismatch becomes a stop during implementation.
+
+- **Find them.** Look at the skills available in this session that live in `~/.claude/skills/` (user level) or the project's `.claude/skills/`. A skill is the engineer's own when its frontmatter `metadata.author` matches `git config user.name`. Project skills count as the team's own whatever the author. Skills installed and managed by other tools (vendor folders, synced skills) don't count, even when they sit in the same folders.
+- **Load the ones that shape the plan.** Any skill that decides file locations, file names, structure, test conventions, or the shape of the code in the stack the plan touches. Load each with the Skill tool and read its instructions. Don't plan from its description alone. For example:
+  - `ux-atomic-component`: for every UI component the plan creates or reshapes, use it to decide the atomic stage (atom, molecule, organism, template, page), and with it the path, the name, and what the component composes. Put those paths in "Files that change".
+  - A coding-standards skill for the stack (for example, `php-guidelines-from-spatie` for PHP or Laravel): use it for class and file names, where things live, and the patterns the "Do" instructions describe.
+  - `git-commit-message`: nothing to plan, but list it so the implementer knows commits follow it.
+- **Record them.** List the skills that apply in "Before you start", and on each step list the skills it uses. Where a skill decided something in the plan (a path, a name, a structure), say so in the step, so a reader knows where the decision came from.
+- **Skill against spec.** If a skill would place or shape something differently from the spec, follow the skill in the plan unless the spec says why not, and record it under "Deviations from the spec".
+- **Missing skills.** If the engineer's instructions (for example, their `CLAUDE.md`) name a skill that isn't available in this session, say so once and carry on without it. Note it under open questions if it would have shaped the plan.
 
 ## Planning rules
 
@@ -42,6 +56,7 @@ The user can stop at any time ("that's enough", "write it up"). Then write the f
   - leaves the codebase building, with tests passing, so the work can stop or be shipped after any step;
   - lists its prerequisites (earlier steps, migrations, flags, access, data);
   - says exactly what to do, in terms concrete enough that two engineers would make the same change;
+  - lists the engineer's skills it uses (see above);
   - names the tests that prove it, one by one, and the command to run them (they're implemented test-first, one at a time). A step with no behaviour to test, such as a migration, config, CI, a dependency upgrade, or docs, names the check that proves it instead;
   - ends with a "done when" that someone else can check.
 

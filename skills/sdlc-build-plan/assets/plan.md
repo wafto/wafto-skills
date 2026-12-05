@@ -18,6 +18,8 @@ step, and anything an implementer must know before starting.>
 - **Prerequisites:** <access, accounts, services, data, decisions, other
   work that must land first>
 - **Setup:** <commands to get a working environment, if not standard>
+- **Skills:** <the engineer's skills this plan follows, e.g.
+  `ux-atomic-component`, `git-commit-message`, or "none">
 - **Commands:**
   - Tests: `<command>`
   - Lint / format: `<command>`
@@ -41,6 +43,7 @@ blocks any commit that touches a file not listed here.>
 - **Implements:** <FR-1, NFR-2>
 - **Depends on:** <none, or earlier steps and prerequisites>
 - **Files:** `path/to/file.ext`, `path/to/test.ext`
+- **Skills:** <skills this step uses and what each decided, or "none">
 - **Do:**
   1. <Concrete change, precise enough that two engineers would make the
      same one. Signatures or short snippets only where they remove
