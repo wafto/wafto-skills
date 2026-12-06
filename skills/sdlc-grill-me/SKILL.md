@@ -28,7 +28,7 @@ This skill captures intent: the *what* and the *why*. It does not produce a plan
 4. **Cover the ground.** Before stopping, make sure you've covered every area in the checklist below that applies. Skip areas that don't apply rather than asking filler questions.
 5. **Confirm.** Summarise the intent in a few bullets and ask the user whether it's accurate and complete. Correct anything they flag.
 6. **Write the file.** See "Output" below. Tell the user the path when you're done.
-7. **Offer to commit it.** Ask whether to commit `intent.md` on its own. Commit only if the user agrees, writing the message with the `git-commit-message` skill when it's installed (otherwise Conventional Commits), for example `docs(sdlc): capture <slug> intent`. If they'd rather not, leave it uncommitted: `sdlc-implement-plan` accepts uncommitted files in this `sdlc/<timestamp>-<slug>/` folder and commits them in its start commit.
+7. **Offer to commit it.** Ask whether to commit `intent.md` on its own. If a local commit-message skill is available, ask in the same question whether to use it. Commit only if the user agrees, writing the message with that skill if they chose it (otherwise Conventional Commits), for example `docs(sdlc): capture <slug> intent`. If they'd rather not, leave it uncommitted: `sdlc-implement-plan` accepts uncommitted files in this `sdlc/<timestamp>-<slug>/` folder and commits them in its start commit.
 
 The user can stop the grilling at any time ("that's enough", "write it up"). Then write the file with whatever you have and list everything unresolved under open questions.
 

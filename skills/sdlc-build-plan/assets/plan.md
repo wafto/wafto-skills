@@ -18,7 +18,7 @@ step, and anything an implementer must know before starting.>
 - **Prerequisites:** <access, accounts, services, data, decisions, other
   work that must land first>
 - **Setup:** <commands to get a working environment, if not standard>
-- **Skills:** <the engineer's skills this plan follows, e.g.
+- **Skills:** <the local skills the user chose for this plan, e.g.
   `ux-atomic-component`, `git-commit-message`, or "none">
 - **Commands:**
   - Tests: `<command>`
