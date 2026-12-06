@@ -32,7 +32,7 @@ Claude Code loads user-level skills from `~/.claude/skills/<skill-name>/SKILL.md
     </tr>
     <tr>
       <td><a href="skills/sdlc-implement-plan/SKILL.md"><code>sdlc-implement-plan</code></a></td>
-      <td>Implements a <code>plan.md</code> step by step with test-driven development ("make it work, make it right, make it fast"), one commit per step. Departures from the plan are recorded in <code>plan.md</code> in the same commit, enforced by a hook that blocks commits touching files the plan doesn't name.</td>
+      <td>Implements a <code>plan.md</code> step by step with test-driven development ("make it work, make it right, make it fast"), one commit per step. Departures from the plan are recorded in <code>plan.md</code> in the same commit, checked before every commit against the files the plan names.</td>
     </tr>
     <tr>
       <td><a href="skills/ux-atomic-component/SKILL.md"><code>ux-atomic-component</code></a></td>

@@ -51,7 +51,7 @@ The engineer's own skills encode how they want work done: where files go, how th
 
 ## Planning rules
 
-- **Files that change.** List every file that will be created, modified, deleted, or renamed, with what changes in it and why. Group by step. Include tests, migrations, config, and docs, not just source files. No "and related files", "etc.", or globs. List only files a step actually changes: a file the spec mentions but the plan leaves alone goes under "Deviations from the spec", not here, because every listed path is one the hook will let through. Write each path as a full repo-relative path in backticks (`` `src/orders/retry.ts` ``): `sdlc-implement-plan` checks every commit against this table and blocks files that aren't listed in it.
+- **Files that change.** List every file that will be created, modified, deleted, or renamed, with what changes in it and why. Group by step. Include tests, migrations, config, and docs, not just source files. No "and related files", "etc.", or globs. List only files a step actually changes: a file the spec mentions but the plan leaves alone goes under "Deviations from the spec", not here, because every listed path is one the sync check will let through. Write each path as a full repo-relative path in backticks (`` `src/orders/retry.ts` ``): `sdlc-implement-plan` checks every commit against this table and blocks files that aren't listed in it.
 - **Order of work.** Break the work into numbered steps. Each step:
   - is small enough to review on its own, ideally one commit or one pull request;
   - leaves the codebase building, with tests passing, so the work can stop or be shipped after any step;
